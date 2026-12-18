@@ -1,5 +1,7 @@
-/* Cache só dos arquivos do próprio app — funciona offline, sem rede externa. */
-const CACHE = "hoje-so-tres-v4";
+/* Hoje Só Três — network-first: com rede, sempre a versão mais nova
+   dos arquivos do app (e o cache se renova); sem rede, o cache
+   segura o funcionamento offline. Só arquivos do próprio app. */
+const CACHE = "hoje-so-tres-v5";
 const ARQUIVOS = ["./", "index.html", "style.css", "app.js",
                   "manifest.webmanifest", "icone-180.png",
                   "icone-192.png", "icone-512.png"];
@@ -17,6 +19,15 @@ self.addEventListener("activate", ev => {
 });
 
 self.addEventListener("fetch", ev => {
-  ev.respondWith(caches.match(ev.request)
-    .then(r => r || fetch(ev.request)));
+  if (ev.request.method !== "GET") return;
+  ev.respondWith(
+    fetch(ev.request).then(resposta => {
+      if (resposta && resposta.ok) {
+        const copia = resposta.clone();
+        caches.open(CACHE).then(c => c.put(ev.request, copia));
+      }
+      return resposta;
+    }).catch(() =>
+      caches.match(ev.request).then(r => r || caches.match("index.html")))
+  );
 });

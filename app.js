@@ -8,26 +8,22 @@ const CHAVE = "hoje-so-tres-v1";
 
 const CATEGORIAS = [
   { id: "vida", titulo: "Vida prática", emoji: "🧺",
-    padrao: ["Responder uma mensagem que ficou esperando",
-             "Separar uma coisinha para doar ou guardar",
-             "Anotar o que precisa comprar no mercado",
-             "Resolver uma pendência pequenininha",
-             "Organizar a bolsa ou a carteira",
-             "Conferir a agenda de amanhã por dois minutos",
+    padrao: ["Separar só uma coisa para guardar no lugar dela",
+             "Olhar a bolsa e tirar só até três coisas que não precisam ficar nela",
              "Separar a roupa de amanhã, só isso",
-             "Pagar ou agendar uma continha pequena",
-             "Juntar os papéis soltos da mesa num lugar só",
+             "Juntar só até cinco papéis soltos num lugar só",
              "Mandar um oi para alguém querido",
-             "Fazer a listinha da farmácia, sem pressa",
-             "Guardar documentos soltos numa pastinha",
-             "Conferir se alguma coisa de uso diário está acabando",
-             "Organizar fotos recentes do celular por cinco minutos",
+             "Deixar só um item de uso diário no lugar onde você costuma procurar por ele",
              "Deixar chaves e itens de sair num lugar só",
              "Escrever um lembrete gentil para amanhã",
-             "Separar um item para consertar ou descartar"] },
+             "Limpar só a tela do celular",
+             "Deixar só a sua garrafa cheia num lugar fácil para amanhã",
+             "Olhar a previsão de amanhã e deixar o guarda-chuva perto da porta, se for chover",
+             "Fechar só até cinco abas antigas do celular ou do computador",
+             "Deixar só o carregador no lugar onde você costuma carregar o celular",
+             "Anotar só uma ideia gostosa para um dia livre, sem marcar data"] },
   { id: "casa", titulo: "Cuidado e casa", emoji: "🏡",
     padrao: ["Trocar a água das plantas da sala",
-             "Dez minutinhos de arrumação num cantinho só",
              "Preparar um chá e respirar sem pressa",
              "Abrir as janelas e deixar o ar circular",
              "Cuidar de você: banho demorado, creme, pausa",
@@ -35,14 +31,18 @@ const CATEGORIAS = [
              "Alongar o corpo por dois minutos",
              "Trocar a toalha de rosto",
              "Arrumar só a cama, do jeito que der",
-             "Limpar a pia do banheiro rapidinho",
              "Colocar uma música boa enquanto faz alguma coisa",
-             "Juntar a roupa suja num cesto só",
-             "Passar um pano numa superfície que incomoda",
+             "Juntar só a roupa suja de um cantinho no cesto",
+             "Passar um pano só numa superfície pequena, do tamanho de uma folha",
              "Tomar um solzinho ou olhar a janela por um minuto",
              "Preparar um lanche gostoso para você",
              "Cuidar das unhas ou passar um creme nas mãos",
-             "Descansar dez minutos sem tela, sem culpa"] },
+             "Descansar dez minutos sem tela, sem culpa",
+             "Esvaziar só uma lixeirinha",
+             "Trocar só a fronha",
+             "Lavar só o rosto e passar um hidratante, devagar",
+             "Trocar de roupa por uma limpa e confortável, só pelo conforto",
+             "Passar um creme nos pés e descansar um minutinho"] },
   { id: "orquideas", titulo: "Orquídeas — bancada do dia", emoji: "🌸",
     padrao: ["Bancada 1: olhar as raízes e regar quem estiver quase seco",
              "Bancada 2: olhar as raízes e regar quem estiver quase seco",
@@ -93,6 +93,77 @@ const PASSINHOS = {
   vida: "Só o primeiro passinho: pegue o celular ou o objeto da tarefa e deixe na sua frente. Trinta segundos. Depois, você decide se continua.",
   casa: "Só o primeiro passinho: levante e chegue perto do cantinho. Olhar de perto já é começar. O resto é opcional.",
   orquideas: "Só o primeiro passinho: chegue perto de uma planta e olhe uma folha. Observar já é o cuidado de hoje.",
+};
+
+/* Classificação dos cartões (tribunal dos cartões práticos,
+   CARTOES-PRATICOS-TRIBUNAL.md): teto de 1 prático-obrigação por dia
+   (já ocupado pela vida prática), casa prática só micro, no máximo
+   1 esforço médio por dia. Cartão criado por ela entra como leve. */
+const PRATICO_OBRIGACAO = new Set([
+  "Separar só uma coisa para guardar no lugar dela",
+  "Olhar a bolsa e tirar só até três coisas que não precisam ficar nela",
+  "Separar a roupa de amanhã, só isso",
+  "Juntar só até cinco papéis soltos num lugar só",
+  "Deixar só um item de uso diário no lugar onde você costuma procurar por ele",
+  "Deixar chaves e itens de sair num lugar só",
+  "Limpar só a tela do celular",
+  "Deixar só a sua garrafa cheia num lugar fácil para amanhã",
+  "Olhar a previsão de amanhã e deixar o guarda-chuva perto da porta, se for chover",
+  "Fechar só até cinco abas antigas do celular ou do computador",
+  "Deixar só o carregador no lugar onde você costuma carregar o celular",
+]);
+const CASA_PRATICA = new Set([
+  "Trocar a água das plantas da sala",
+  "Trocar a toalha de rosto",
+  "Arrumar só a cama, do jeito que der",
+  "Juntar só a roupa suja de um cantinho no cesto",
+  "Passar um pano só numa superfície pequena, do tamanho de uma folha",
+  "Esvaziar só uma lixeirinha",
+  "Trocar só a fronha",
+]);
+const ESFORCO_MEDIO = new Set([
+  "Cuidar de você: banho demorado, creme, pausa",
+  "Descansar dez minutos sem tela, sem culpa",
+  "Bancada 1: olhar as raízes e regar quem estiver quase seco",
+  "Bancada 2: olhar as raízes e regar quem estiver quase seco",
+  "Bancada 3: olhar as raízes e regar quem estiver quase seco",
+  "Vandas: olhar as raízes e decidir se hoje é dia de rega",
+  "Inspeção rápida: procurar cochonilha e folha estranha",
+  "Limpar a poeira de algumas folhas com pano macio",
+]);
+const PASSINHOS_PROPRIOS = {
+  "Olhar a previsão de amanhã e deixar o guarda-chuva perto da porta, se for chover":
+    "Só o primeiro passinho: abra a previsão do tempo de amanhã. Olhar já é metade — e se não for chover, cumpriu.",
+};
+
+/* Lote 1 do tribunal: saem, reescrevem-se e entram (migração única). */
+const LOTE1_REMOVER = {
+  vida: ["Responder uma mensagem que ficou esperando",
+         "Anotar o que precisa comprar no mercado",
+         "Fazer a listinha da farmácia, sem pressa",
+         "Resolver uma pendência pequenininha",
+         "Conferir a agenda de amanhã por dois minutos",
+         "Pagar ou agendar uma continha pequena",
+         "Guardar documentos soltos numa pastinha",
+         "Organizar fotos recentes do celular por cinco minutos",
+         "Separar um item para consertar ou descartar"],
+  casa: ["Dez minutinhos de arrumação num cantinho só",
+         "Limpar a pia do banheiro rapidinho"],
+  orquideas: [],
+};
+const LOTE1_REESCREVER = {
+  "Separar uma coisinha para doar ou guardar":
+    "Separar só uma coisa para guardar no lugar dela",
+  "Organizar a bolsa ou a carteira":
+    "Olhar a bolsa e tirar só até três coisas que não precisam ficar nela",
+  "Juntar os papéis soltos da mesa num lugar só":
+    "Juntar só até cinco papéis soltos num lugar só",
+  "Conferir se alguma coisa de uso diário está acabando":
+    "Deixar só um item de uso diário no lugar onde você costuma procurar por ele",
+  "Juntar a roupa suja num cesto só":
+    "Juntar só a roupa suja de um cantinho no cesto",
+  "Passar um pano numa superfície que incomoda":
+    "Passar um pano só numa superfície pequena, do tamanho de uma folha",
 };
 
 /* Cantinho bom — prazeres sempre abertos, nunca desbloqueáveis. */
@@ -161,7 +232,7 @@ function estadoPadrao() {
   for (const c of CATEGORIAS) listas[c.id] = [...c.padrao];
   return { listas, dias: {}, rodizio: { vida: 0, casa: 0, orquideas: 0 },
            config: configPadrao(), ultimoDiaVisto: null,
-           seedVersao: 2, caixinha: [],
+           seedVersao: 3, caixinha: [], vetos: [], cooldown: {}, ultimaVez: {},
            encontros: { dias: [], celebrado: false },
            instaladoEm: hojeStr(), ultimoAniversario: null,
            pesadoEm: null, outraCoisaEm: null, diaFechadoEm: null,
@@ -186,12 +257,27 @@ function carregar() {
     if (!("ultimoDiaVisto" in e)) e.ultimoDiaVisto = null;
     /* Expansão dos cartões (2026-12-18): acrescenta os novos uma vez,
        sem ressuscitar os que ela remover depois. */
-    if (!e.seedVersao || e.seedVersao < 2) {
-      for (const c of CATEGORIAS)
+    if (!Array.isArray(e.vetos)) e.vetos = [];
+    if (!e.cooldown || typeof e.cooldown !== "object") e.cooldown = {};
+    if (!e.ultimaVez || typeof e.ultimaVez !== "object") e.ultimaVez = {};
+    if (!e.seedVersao || e.seedVersao < 3) {
+      /* Lote 1 do tribunal (2026-12-18), uma vez só: removidos somem
+         sem ressuscitar, reescritos trocam de texto no lugar, novos
+         entram uma vez. Cartões criados por ela e vetos ficam. */
+      for (const c of CATEGORIAS) {
+        e.listas[c.id] = e.listas[c.id]
+          .filter(item => !LOTE1_REMOVER[c.id].includes(item))
+          .map(item => LOTE1_REESCREVER[item] || item);
         for (const item of c.padrao)
-          if (!e.listas[c.id].includes(item)) e.listas[c.id].push(item);
-      e.seedVersao = 2;
+          if (!e.listas[c.id].includes(item) && !e.vetos.includes(item))
+            e.listas[c.id].push(item);
+        if (e.listas[c.id].length === 0) e.listas[c.id] = [...c.padrao];
+      }
+      e.seedVersao = 3;
     }
+    /* Veto dela é permanente até ela desfazer: nunca volta ao baralho. */
+    for (const c of CATEGORIAS)
+      e.listas[c.id] = e.listas[c.id].filter(item => !e.vetos.includes(item));
     if (!Array.isArray(e.caixinha)) e.caixinha = [];
     if (!e.encontros || !Array.isArray(e.encontros.dias))
       e.encontros = { dias: Object.keys(e.dias), celebrado: false };
@@ -210,6 +296,53 @@ function carregar() {
 let estado = carregar();
 function salvar() { localStorage.setItem(CHAVE, JSON.stringify(estado)); }
 
+/* Proteções do tribunal: cooldown de 7 dias para repetir cartão,
+   14 dias para prático pulado/trocado, modo pesado sem médio nem
+   casa prática e vida só lúdico/desejo. Se tudo estiver em
+   cooldown, relaxa a regra em vez de travar o dia. */
+function diasEntre(a, b) {
+  return Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 86400000);
+}
+function permitido(catId, texto, opcoes = {}) {
+  const hoje = hojeStr();
+  if (opcoes.excluir && texto === opcoes.excluir) return false;
+  if (opcoes.semMedio && ESFORCO_MEDIO.has(texto)) return false;
+  if (opcoes.pesado) {
+    if (ESFORCO_MEDIO.has(texto)) return false;
+    if (catId === "casa" && CASA_PRATICA.has(texto)) return false;
+    if (catId === "vida" && PRATICO_OBRIGACAO.has(texto)) return false;
+  }
+  if (!opcoes.relaxar) {
+    const ate = estado.cooldown[texto];
+    if (ate && ate > hoje) return false;
+    const ultima = estado.ultimaVez[texto];
+    if (ultima && diasEntre(ultima, hoje) < 7) return false;
+  }
+  return true;
+}
+function escolher(catId, opcoes = {}) {
+  const lista = estado.listas[catId];
+  const inicio = estado.rodizio[catId] % lista.length;
+  for (const relaxar of [false, true]) {
+    for (let k = 0; k < lista.length; k++) {
+      const i = (inicio + k) % lista.length;
+      if (permitido(catId, lista[i], { ...opcoes, relaxar })) {
+        estado.rodizio[catId] = i + 1;
+        return lista[i];
+      }
+    }
+  }
+  estado.rodizio[catId] = inicio + 1;
+  return lista[inicio];
+}
+function esfriar(texto, dias) {
+  estado.cooldown[texto] =
+    hojeStr(new Date(Date.now() + dias * 86400000));
+}
+function ehPratico(catId, texto) {
+  return PRATICO_OBRIGACAO.has(texto) || CASA_PRATICA.has(texto);
+}
+
 /* Garante as 3 cartas do dia, em rodízio pelas listas.
    Carta guardada ontem volta hoje ocupando a vaga da categoria
    (nunca quarta carta); se o dia de retorno já passou, expira em
@@ -221,12 +354,17 @@ function cartasDeHoje() {
     salvar();
   }
   if (!estado.dias[hoje]) {
+    /* Orquídeas primeiro (internamente): se a do dia for esforço
+       médio, vida e casa sorteiam só leves. Teto de 1 médio/dia e
+       de 1 prático-obrigação/dia (a vida prática já o ocupa). */
     const cartas = {};
-    for (const c of CATEGORIAS) {
-      const lista = estado.listas[c.id];
-      const i = estado.rodizio[c.id] % lista.length;
-      cartas[c.id] = { texto: lista[i], status: "aberta" };
-      estado.rodizio[c.id] = i + 1;
+    const pesado = estado.pesadoEm === hoje;
+    let medioUsado = false;
+    for (const c of [...CATEGORIAS].reverse()) {
+      const texto = escolher(c.id, { pesado, semMedio: medioUsado });
+      if (ESFORCO_MEDIO.has(texto)) medioUsado = true;
+      cartas[c.id] = { texto, status: "aberta" };
+      estado.ultimaVez[texto] = hoje;
     }
     estado.dias[hoje] = cartas;
     salvar();
@@ -302,14 +440,45 @@ function chuvaDeFlores() {
 
 function trocar(catId) {
   const cartas = cartasDeHoje();
-  const lista = estado.listas[catId];
-  if (lista.length < 2) return;
-  let i = estado.rodizio[catId] % lista.length;
-  if (lista[i] === cartas[catId].texto) i = (i + 1) % lista.length;
-  cartas[catId] = { texto: lista[i], status: "aberta" };
-  estado.rodizio[catId] = i + 1;
+  if (estado.listas[catId].length < 2) return;
+  const antiga = cartas[catId].texto;
+  if (ehPratico(catId, antiga)) esfriar(antiga, 14);
+  const medioOutra = CATEGORIAS.some(c => c.id !== catId &&
+    ESFORCO_MEDIO.has(cartas[c.id].texto));
+  const texto = escolher(catId, { excluir: antiga,
+    pesado: estado.pesadoEm === hojeStr(), semMedio: medioOutra });
+  cartas[catId] = { texto, status: "aberta" };
+  estado.ultimaVez[texto] = hojeStr();
   salvar(); desenhar();
   celebrar(estado.config.frases.trocar);
+}
+
+/* Veto dela: "não quero esta carta" — permanente até ela desfazer,
+   sem justificativa, só neste aparelho, nada fiscalizável. */
+function vetar(catId) {
+  const cartas = cartasDeHoje();
+  const texto = cartas[catId].texto;
+  if (!estado.vetos.includes(texto)) estado.vetos.push(texto);
+  estado.listas[catId] = estado.listas[catId].filter(t => t !== texto);
+  if (estado.listas[catId].length === 0) {
+    const cat = CATEGORIAS.find(c => c.id === catId);
+    estado.listas[catId] = cat.padrao.filter(t => !estado.vetos.includes(t));
+  }
+  const medioOutra = CATEGORIAS.some(c => c.id !== catId &&
+    ESFORCO_MEDIO.has(cartas[c.id].texto));
+  const novo = escolher(catId, { excluir: texto,
+    pesado: estado.pesadoEm === hojeStr(), semMedio: medioOutra });
+  cartas[catId] = { texto: novo, status: "aberta" };
+  estado.ultimaVez[novo] = hojeStr();
+  salvar(); desenhar();
+  celebrar("Tudo bem. Essa não volta — só se você quiser um dia. 🌿");
+}
+function desfazerVeto(texto) {
+  estado.vetos = estado.vetos.filter(t => t !== texto);
+  for (const c of CATEGORIAS)
+    if (c.padrao.includes(texto) && !estado.listas[c.id].includes(texto))
+      estado.listas[c.id].push(texto);
+  salvar(); desenhar();
 }
 
 /* Guardar para amanhã — guardar para reencontrar, não fixar para
@@ -334,11 +503,10 @@ function guardarParaAmanha(catId) {
   estado.guardada = { catId, texto, retornaEm: amanha };
   estado.guardouEm = hoje;
   /* Substituta da mesma categoria entra hoje. */
-  const lista = estado.listas[catId];
-  let i = estado.rodizio[catId] % lista.length;
-  if (lista[i] === texto) i = (i + 1) % lista.length;
-  cartas[catId] = { texto: lista[i], status: "aberta" };
-  estado.rodizio[catId] = i + 1;
+  const substituta = escolher(catId, { excluir: texto,
+    pesado: estado.pesadoEm === hoje });
+  cartas[catId] = { texto: substituta, status: "aberta" };
+  estado.ultimaVez[substituta] = hoje;
   desfazerGuardada = { catId, texto };
   salvar(); desenhar();
   celebrarComDesfazer(
@@ -380,6 +548,8 @@ function marcar(catId, status) {
   /* Primeira carta feita do dia? (antes desta marcação) */
   const jaHaviaFeita = CATEGORIAS.some(c => cartas[c.id].status === "feita");
   cartas[catId].status = novo;
+  if (novo === "pulada" && ehPratico(catId, cartas[catId].texto))
+    esfriar(cartas[catId].texto, 14);
   salvar(); desenhar();
   if (novo === "feita") {
     const todasFeitas = CATEGORIAS.every(c => cartas[c.id].status === "feita");
@@ -436,6 +606,20 @@ function fecharODia() {
 function alternarPesado() {
   const hoje = hojeStr();
   estado.pesadoEm = estado.pesadoEm === hoje ? null : hoje;
+  if (estado.pesadoEm === hoje) {
+    /* Dia pesado: zero médio, zero casa prática, vida só lúdico.
+       Cartas abertas que violam trocam em silêncio, sem dívida. */
+    const cartas = cartasDeHoje();
+    for (const c of CATEGORIAS) {
+      const carta = cartas[c.id];
+      if (carta.status === "aberta" &&
+          !permitido(c.id, carta.texto, { pesado: true, relaxar: true })) {
+        const texto = escolher(c.id, { excluir: carta.texto, pesado: true });
+        cartas[c.id] = { texto, status: "aberta" };
+        estado.ultimaVez[texto] = hoje;
+      }
+    }
+  }
   salvar(); desenhar();
   if (estado.pesadoEm === hoje) celebrar(estado.config.frases.pesado);
 }
@@ -592,7 +776,7 @@ function desenhar() {
       ? `<button data-acao="observou" data-cat="orquideas">Olhei, não precisava ✓</button>`
       : "";
     const passinho = passinhosAbertos.has(c.id)
-      ? `<p class="passinho">${esc(PASSINHOS[c.id])}</p>` : "";
+      ? `<p class="passinho">${esc(PASSINHOS_PROPRIOS[carta.texto] || PASSINHOS[c.id])}</p>` : "";
     const linhaGuardada = carta.guardadaOntem
       ? `<p class="guardada-ontem">Você guardou esta ontem.</p>` : "";
     const botaoGuardar = podeGuardar(c.id)
@@ -611,6 +795,7 @@ function desenhar() {
         <button data-acao="trocar" data-cat="${c.id}">Trocar</button>
         <button data-acao="pulada" data-cat="${c.id}">Hoje não</button>
         <button data-passinho="${c.id}">Me ajuda a começar</button>
+        ${carta.status === "aberta" ? `<button class="discreto" data-vetar="${c.id}">Não quero esta carta</button>` : ""}
         ${botaoGuardar}
         ${botaoCaixinha}
       </div>
@@ -721,6 +906,13 @@ function desenharConfig() {
       <p class="ajuda">A cópia guarda cartas, listas e caixinha num arquivo
         seu, para trocar de celular sem perder nada.</p>
     </div>
+    ${estado.vetos.length ? `<details class="vetos">
+      <summary>Cartas que você não quer (${estado.vetos.length})</summary>
+      <p class="ajuda">Elas não aparecem mais. Se mudar de ideia, é só
+        trazer de volta — sem justificativa, como foi o veto.</p>
+      ${estado.vetos.map(t => `<div class="memoria"><p>${esc(t)}</p>
+        <button type="button" data-desfazer-veto="${esc(t)}">Trazer de volta</button></div>`).join("")}
+    </details>` : ""}
     <details class="frases">
       <summary>Frases da celebração (do seu jeito)</summary>
       <p class="ajuda">Uma frase por linha nas listas. Pode mudar quando quiser.</p>
@@ -748,6 +940,8 @@ document.addEventListener("click", ev => {
   if (!b) return;
   if (b.hasAttribute("data-desfazer-guardar")) desfazerGuardar();
   else if (b.dataset.guardar) guardarParaAmanha(b.dataset.guardar);
+  else if (b.dataset.vetar) vetar(b.dataset.vetar);
+  else if (b.dataset.desfazerVeto) desfazerVeto(b.dataset.desfazerVeto);
   else if (b.dataset.acao === "trocar") trocar(b.dataset.cat);
   else if (b.dataset.acao === "observou") observou();
   else if (b.dataset.acao) marcar(b.dataset.cat, b.dataset.acao);
@@ -836,5 +1030,16 @@ else if (surpresaEncontros) celebrar(surpresaEncontros, { chuva: true });
 else if (saudacao) celebrar(saudacao);
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+  /* Atualização automática ao abrir: procura versão nova e, quando
+     ela assume, recarrega uma vez — ninguém fica preso em versão
+     antiga. Sem rede, o cache segura o funcionamento offline. */
+  let recarregou = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (recarregou) return;
+    recarregou = true;
+    window.location.reload();
+  });
+  navigator.serviceWorker.register("sw.js")
+    .then(reg => reg.update())
+    .catch(() => {});
 }
