@@ -1,7 +1,7 @@
 /* Hoje Só Três — network-first: com rede, sempre a versão mais nova
    dos arquivos do app (e o cache se renova); sem rede, o cache
    segura o funcionamento offline. Só arquivos do próprio app. */
-const CACHE = "hoje-so-tres-v5";
+const CACHE = "hoje-so-tres-v6";
 const ARQUIVOS = ["./", "index.html", "style.css", "app.js",
                   "manifest.webmanifest", "icone-180.png",
                   "icone-192.png", "icone-512.png"];

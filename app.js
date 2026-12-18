@@ -232,7 +232,7 @@ function estadoPadrao() {
   for (const c of CATEGORIAS) listas[c.id] = [...c.padrao];
   return { listas, dias: {}, rodizio: { vida: 0, casa: 0, orquideas: 0 },
            config: configPadrao(), ultimoDiaVisto: null,
-           seedVersao: 3, caixinha: [], vetos: [], cooldown: {}, ultimaVez: {},
+           seedVersao: 3, caixinha: [], cooldown: {}, ultimaVez: {},
            encontros: { dias: [], celebrado: false },
            instaladoEm: hojeStr(), ultimoAniversario: null,
            pesadoEm: null, outraCoisaEm: null, diaFechadoEm: null,
@@ -257,27 +257,29 @@ function carregar() {
     if (!("ultimoDiaVisto" in e)) e.ultimoDiaVisto = null;
     /* Expansão dos cartões (2026-12-18): acrescenta os novos uma vez,
        sem ressuscitar os que ela remover depois. */
-    if (!Array.isArray(e.vetos)) e.vetos = [];
+    /* Vetos antigos (botão removido em 2026-12-18 a pedido do
+       Fernando): só servem para a migração abaixo não ressuscitar
+       carta eliminada; depois são limpos do estado. Quem não quer
+       uma carta elimina na lista de cartões. */
+    const vetosAntigos = Array.isArray(e.vetos) ? e.vetos : [];
+    delete e.vetos;
     if (!e.cooldown || typeof e.cooldown !== "object") e.cooldown = {};
     if (!e.ultimaVez || typeof e.ultimaVez !== "object") e.ultimaVez = {};
     if (!e.seedVersao || e.seedVersao < 3) {
       /* Lote 1 do tribunal (2026-12-18), uma vez só: removidos somem
          sem ressuscitar, reescritos trocam de texto no lugar, novos
-         entram uma vez. Cartões criados por ela e vetos ficam. */
+         entram uma vez. Cartões criados por ela ficam. */
       for (const c of CATEGORIAS) {
         e.listas[c.id] = e.listas[c.id]
           .filter(item => !LOTE1_REMOVER[c.id].includes(item))
           .map(item => LOTE1_REESCREVER[item] || item);
         for (const item of c.padrao)
-          if (!e.listas[c.id].includes(item) && !e.vetos.includes(item))
+          if (!e.listas[c.id].includes(item) && !vetosAntigos.includes(item))
             e.listas[c.id].push(item);
         if (e.listas[c.id].length === 0) e.listas[c.id] = [...c.padrao];
       }
       e.seedVersao = 3;
     }
-    /* Veto dela é permanente até ela desfazer: nunca volta ao baralho. */
-    for (const c of CATEGORIAS)
-      e.listas[c.id] = e.listas[c.id].filter(item => !e.vetos.includes(item));
     if (!Array.isArray(e.caixinha)) e.caixinha = [];
     if (!e.encontros || !Array.isArray(e.encontros.dias))
       e.encontros = { dias: Object.keys(e.dias), celebrado: false };
@@ -453,33 +455,6 @@ function trocar(catId) {
   celebrar(estado.config.frases.trocar);
 }
 
-/* Veto dela: "não quero esta carta" — permanente até ela desfazer,
-   sem justificativa, só neste aparelho, nada fiscalizável. */
-function vetar(catId) {
-  const cartas = cartasDeHoje();
-  const texto = cartas[catId].texto;
-  if (!estado.vetos.includes(texto)) estado.vetos.push(texto);
-  estado.listas[catId] = estado.listas[catId].filter(t => t !== texto);
-  if (estado.listas[catId].length === 0) {
-    const cat = CATEGORIAS.find(c => c.id === catId);
-    estado.listas[catId] = cat.padrao.filter(t => !estado.vetos.includes(t));
-  }
-  const medioOutra = CATEGORIAS.some(c => c.id !== catId &&
-    ESFORCO_MEDIO.has(cartas[c.id].texto));
-  const novo = escolher(catId, { excluir: texto,
-    pesado: estado.pesadoEm === hojeStr(), semMedio: medioOutra });
-  cartas[catId] = { texto: novo, status: "aberta" };
-  estado.ultimaVez[novo] = hojeStr();
-  salvar(); desenhar();
-  celebrar("Tudo bem. Essa não volta — só se você quiser um dia. 🌿");
-}
-function desfazerVeto(texto) {
-  estado.vetos = estado.vetos.filter(t => t !== texto);
-  for (const c of CATEGORIAS)
-    if (c.padrao.includes(texto) && !estado.listas[c.id].includes(texto))
-      estado.listas[c.id].push(texto);
-  salvar(); desenhar();
-}
 
 /* Guardar para amanhã — guardar para reencontrar, não fixar para
    executar (FIXAR-ATIVIDADE-CRIVO.md). Uma só guardada e um guardar
@@ -795,7 +770,6 @@ function desenhar() {
         <button data-acao="trocar" data-cat="${c.id}">Trocar</button>
         <button data-acao="pulada" data-cat="${c.id}">Hoje não</button>
         <button data-passinho="${c.id}">Me ajuda a começar</button>
-        ${carta.status === "aberta" ? `<button class="discreto" data-vetar="${c.id}">Não quero esta carta</button>` : ""}
         ${botaoGuardar}
         ${botaoCaixinha}
       </div>
@@ -906,13 +880,6 @@ function desenharConfig() {
       <p class="ajuda">A cópia guarda cartas, listas e caixinha num arquivo
         seu, para trocar de celular sem perder nada.</p>
     </div>
-    ${estado.vetos.length ? `<details class="vetos">
-      <summary>Cartas que você não quer (${estado.vetos.length})</summary>
-      <p class="ajuda">Elas não aparecem mais. Se mudar de ideia, é só
-        trazer de volta — sem justificativa, como foi o veto.</p>
-      ${estado.vetos.map(t => `<div class="memoria"><p>${esc(t)}</p>
-        <button type="button" data-desfazer-veto="${esc(t)}">Trazer de volta</button></div>`).join("")}
-    </details>` : ""}
     <details class="frases">
       <summary>Frases da celebração (do seu jeito)</summary>
       <p class="ajuda">Uma frase por linha nas listas. Pode mudar quando quiser.</p>
@@ -940,8 +907,6 @@ document.addEventListener("click", ev => {
   if (!b) return;
   if (b.hasAttribute("data-desfazer-guardar")) desfazerGuardar();
   else if (b.dataset.guardar) guardarParaAmanha(b.dataset.guardar);
-  else if (b.dataset.vetar) vetar(b.dataset.vetar);
-  else if (b.dataset.desfazerVeto) desfazerVeto(b.dataset.desfazerVeto);
   else if (b.dataset.acao === "trocar") trocar(b.dataset.cat);
   else if (b.dataset.acao === "observou") observou();
   else if (b.dataset.acao) marcar(b.dataset.cat, b.dataset.acao);
