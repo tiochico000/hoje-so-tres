@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a9e7e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hoje Só Três">
+<title>Hoje Só Três</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Hoje Só Três 🌸</h1>
+  <p id="data-hoje" class="data"></p>
+  <p id="resumo" class="resumo"></p>
+</header>
+
+<div id="celebracao" class="celebracao" role="status" aria-live="polite" aria-hidden="true"></div>
+
+<main>
+  <section id="cartas" aria-label="Cartas de hoje"></section>
+
+  <section class="bloco">
+    <h2>Minha lista de ideias</h2>
+    <p class="ajuda">As cartas de cada dia saem daqui, em rodízio. Pode editar quando quiser — sem pressa e sem obrigação.</p>
+    <div id="listas"></div>
+  </section>
+
+  <section class="bloco" id="secao-historico">
+    <h2>Dias que já passaram</h2>
+    <p class="ajuda">Um registro leve, só para lembrar o que já floresceu. Dia sem carta feita também é dia vivido.</p>
+    <div id="historico"></div>
+  </section>
+
+  <section class="bloco">
+    <h2>Do seu jeito</h2>
+    <p class="ajuda">A celebração é sua: pode desligar, mudar o estilo e escrever as frases com as suas palavras.</p>
+    <div id="config" class="lista"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Tudo fica guardado só neste aparelho. 💚</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
