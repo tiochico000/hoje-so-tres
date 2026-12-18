@@ -12,19 +12,55 @@ const CATEGORIAS = [
              "Separar uma coisinha para doar ou guardar",
              "Anotar o que precisa comprar no mercado",
              "Resolver uma pendência pequenininha",
-             "Organizar a bolsa ou a carteira"] },
+             "Organizar a bolsa ou a carteira",
+             "Conferir a agenda de amanhã por dois minutos",
+             "Separar a roupa de amanhã, só isso",
+             "Pagar ou agendar uma continha pequena",
+             "Juntar os papéis soltos da mesa num lugar só",
+             "Mandar um oi para alguém querido",
+             "Fazer a listinha da farmácia, sem pressa",
+             "Guardar documentos soltos numa pastinha",
+             "Conferir se alguma coisa de uso diário está acabando",
+             "Organizar fotos recentes do celular por cinco minutos",
+             "Deixar chaves e itens de sair num lugar só",
+             "Escrever um lembrete gentil para amanhã",
+             "Separar um item para consertar ou descartar"] },
   { id: "casa", titulo: "Cuidado e casa", emoji: "🏡",
     padrao: ["Trocar a água das plantas da sala",
              "Dez minutinhos de arrumação num cantinho só",
              "Preparar um chá e respirar sem pressa",
              "Abrir as janelas e deixar o ar circular",
-             "Cuidar de você: banho demorado, creme, pausa"] },
+             "Cuidar de você: banho demorado, creme, pausa",
+             "Beber um copo de água com calma",
+             "Alongar o corpo por dois minutos",
+             "Trocar a toalha de rosto",
+             "Arrumar só a cama, do jeito que der",
+             "Limpar a pia do banheiro rapidinho",
+             "Colocar uma música boa enquanto faz alguma coisa",
+             "Juntar a roupa suja num cesto só",
+             "Passar um pano numa superfície que incomoda",
+             "Tomar um solzinho ou olhar a janela por um minuto",
+             "Preparar um lanche gostoso para você",
+             "Cuidar das unhas ou passar um creme nas mãos",
+             "Descansar dez minutos sem tela, sem culpa"] },
   { id: "orquideas", titulo: "Orquídeas — bancada do dia", emoji: "🌸",
     padrao: ["Bancada 1: olhar as raízes e regar quem estiver quase seco",
              "Bancada 2: olhar as raízes e regar quem estiver quase seco",
              "Bancada 3: olhar as raízes e regar quem estiver quase seco",
-             "Vandas: rega do dia e um olhar nas raízes",
-             "Inspeção rápida: procurar cochonilha e folha estranha"] },
+             "Vandas: olhar as raízes e decidir se hoje é dia de rega",
+             "Inspeção rápida: procurar cochonilha e folha estranha",
+             "Escolher uma orquídea e olhar de perto: folha, raiz e broto",
+             "Procurar hastes novas nas bancadas, sem mexer em nada",
+             "Conferir se algum vaso está tombando ou mal apoiado",
+             "Tirar uma folha seca que já soltou sozinha, se houver",
+             "Observar quais estão em floração e aproveitar um minuto",
+             "Conferir etiquetas ou nomes de três vasos",
+             "Olhar embaixo das folhas de duas plantas, procurando pragas",
+             "Decidir se alguma precisa de tutor ou amarração, sem pressa de fazer",
+             "Fotografar uma flor bonita para guardar",
+             "Sentir o substrato de alguns vasos e decidir quem pode esperar",
+             "Limpar a poeira de algumas folhas com pano macio",
+             "Pensar qual bancada merece atenção no fim de semana"] },
 ];
 
 /* Frases de celebração — curtas, adultas, específicas por categoria.
@@ -44,7 +80,44 @@ const FRASES_PADRAO = {
   hojeNao: "Registrado. Sem dívida para amanhã.",
   trocar: "Essa não encaixou hoje. Outra pode encaixar.",
   retorno: "Bom te ver por aqui.",
+  tres: "Três flores hoje. E uma só já bastava. 💚",
+  fechar: "Dia fechado com carinho. Fiz o que deu — e deu. 🌸",
+  outraCoisa: "Outra coisa também conta. Feito, do seu jeito. 💚",
+  pesado: "Então hoje é só respirar. As cartinhas esperam, sem dívida. 🌿",
+  encontros: "Sete encontros com você mesma por aqui. Sem pressa, sem prazo — só presença. 🌸",
+  aniversario: "Um ano de Hoje Só Três por aqui. Obrigado por estar. 🌸",
 };
+
+/* Primeiro passinho de cada categoria — ajuda para começar, sob demanda. */
+const PASSINHOS = {
+  vida: "Só o primeiro passinho: pegue o celular ou o objeto da tarefa e deixe na sua frente. Trinta segundos. Depois, você decide se continua.",
+  casa: "Só o primeiro passinho: levante e chegue perto do cantinho. Olhar de perto já é começar. O resto é opcional.",
+  orquideas: "Só o primeiro passinho: chegue perto de uma planta e olhe uma folha. Observar já é o cuidado de hoje.",
+};
+
+/* Cantinho bom — prazeres sempre abertos, nunca desbloqueáveis. */
+const CANTINHO = [
+  "Um chá ou café gostoso, sem olhar o relógio.",
+  "Uma música que você ama, do começo ao fim.",
+  "Olhar as orquídeas sem tarefa nenhuma, só pela beleza.",
+  "Um banho demorado, do seu jeito.",
+  "Cinco minutos de sol ou de janela aberta.",
+  "Um docinho ou lanche que você adora, sem justificativa.",
+  "Deitar um pouquinho e fechar os olhos, sem culpa.",
+  "Mandar uma mensagem carinhosa para alguém querido.",
+];
+
+/* Flor do dia da tela inicial — presença acolhedora, sem acumulado. */
+const FLORES_DO_DIA = ["🌸", "🌷", "🌼", "🌺", "🪷", "🌻", "💐"];
+const FRASES_DO_DIA = [
+  "Que bom que você veio.",
+  "Hoje pode ser leve.",
+  "Um dia de cada vez, do seu jeito.",
+  "Sem pressa por aqui.",
+  "Você não precisa dar conta de tudo.",
+  "Pequeno também é bonito.",
+  "Respira. Está tudo bem começar devagar.",
+];
 
 function configPadrao() {
   return {
@@ -52,6 +125,7 @@ function configPadrao() {
     estilo: "flores",        // "flores" | "discreto" | "texto"
     movimento: true,
     mostrarHistorico: true,
+    ancora: "",              // âncora de rotina opcional, sem lembrete
     frases: JSON.parse(JSON.stringify(FRASES_PADRAO)),
   };
 }
@@ -65,7 +139,11 @@ function estadoPadrao() {
   const listas = {};
   for (const c of CATEGORIAS) listas[c.id] = [...c.padrao];
   return { listas, dias: {}, rodizio: { vida: 0, casa: 0, orquideas: 0 },
-           config: configPadrao(), ultimoDiaVisto: null };
+           config: configPadrao(), ultimoDiaVisto: null,
+           seedVersao: 2, caixinha: [],
+           encontros: { dias: [], celebrado: false },
+           instaladoEm: hojeStr(), ultimoAniversario: null,
+           pesadoEm: null, outraCoisaEm: null, diaFechadoEm: null };
 }
 
 function carregar() {
@@ -84,6 +162,23 @@ function carregar() {
     e.config = Object.assign(cfg, e.config || {});
     e.config.frases = Object.assign({}, FRASES_PADRAO, e.config.frases || {});
     if (!("ultimoDiaVisto" in e)) e.ultimoDiaVisto = null;
+    /* Expansão dos cartões (2026-12-18): acrescenta os novos uma vez,
+       sem ressuscitar os que ela remover depois. */
+    if (!e.seedVersao || e.seedVersao < 2) {
+      for (const c of CATEGORIAS)
+        for (const item of c.padrao)
+          if (!e.listas[c.id].includes(item)) e.listas[c.id].push(item);
+      e.seedVersao = 2;
+    }
+    if (!Array.isArray(e.caixinha)) e.caixinha = [];
+    if (!e.encontros || !Array.isArray(e.encontros.dias))
+      e.encontros = { dias: Object.keys(e.dias), celebrado: false };
+    if (!e.instaladoEm)
+      e.instaladoEm = Object.keys(e.dias).sort()[0] || hojeStr();
+    if (!("ultimoAniversario" in e)) e.ultimoAniversario = null;
+    if (!("pesadoEm" in e)) e.pesadoEm = null;
+    if (!("outraCoisaEm" in e)) e.outraCoisaEm = null;
+    if (!("diaFechadoEm" in e)) e.diaFechadoEm = null;
     return e;
   } catch { return estadoPadrao(); }
 }
@@ -118,7 +213,7 @@ function fraseDe(lista) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-function celebrar(frase) {
+function celebrar(frase, opcoes = {}) {
   const cfg = estado.config;
   if (!cfg.celebracaoAtiva || !frase) return;
   const caixa = document.getElementById("celebracao");
@@ -131,6 +226,7 @@ function celebrar(frase) {
     : cfg.estilo === "discreto"
       ? `<span class="flor discreta" aria-hidden="true">🌿</span>` : "";
   caixa.innerHTML = flor + `<p>${esc(frase)}</p>`;
+  if (opcoes.chuva && cfg.estilo === "flores" && !reduzido) chuvaDeFlores();
   caixa.className = "celebracao visivel estilo-" + cfg.estilo;
   caixa.setAttribute("aria-hidden", "false");
   clearTimeout(timerCelebracao);
@@ -138,6 +234,28 @@ function celebrar(frase) {
     caixa.className = "celebracao";
     caixa.setAttribute("aria-hidden", "true");
   }, reduzido ? 2600 : 2200);
+}
+
+/* Chuva de flores — festa efêmera, pulável com um toque. */
+function chuvaDeFlores() {
+  const palco = document.getElementById("chuva");
+  if (!palco) return;
+  const flores = ["🌸", "🌷", "🌼", "🌺", "🪷"];
+  palco.innerHTML = Array.from({ length: 26 }, (_, i) => {
+    const esquerda = Math.random() * 96;
+    const atraso = (Math.random() * 0.9).toFixed(2);
+    const duracao = (2.2 + Math.random() * 1.6).toFixed(2);
+    const tamanho = (18 + Math.random() * 20).toFixed(0);
+    return `<span style="left:${esquerda}%;animation-delay:${atraso}s;` +
+           `animation-duration:${duracao}s;font-size:${tamanho}px">` +
+           `${flores[i % flores.length]}</span>`;
+  }).join("");
+  palco.className = "chuva ativa";
+  palco.setAttribute("aria-hidden", "true");
+  clearTimeout(palco._timer);
+  palco._timer = setTimeout(() => {
+    palco.className = "chuva"; palco.innerHTML = "";
+  }, 4600);
 }
 
 /* ---------- Ações das cartas ---------- */
@@ -163,8 +281,10 @@ function marcar(catId, status) {
   cartas[catId].status = novo;
   salvar(); desenhar();
   if (novo === "feita") {
-    celebrar(jaHaviaFeita ? fraseDe(estado.config.frases[catId])
-                          : estado.config.frases.primeira);
+    const todasFeitas = CATEGORIAS.every(c => cartas[c.id].status === "feita");
+    if (todasFeitas) celebrar(estado.config.frases.tres, { chuva: true });
+    else celebrar(jaHaviaFeita ? fraseDe(estado.config.frases[catId])
+                               : estado.config.frases.primeira);
   } else if (novo === "pulada") {
     celebrar(estado.config.frases.hojeNao);
   }
@@ -176,8 +296,10 @@ function observou() {
   const jaHaviaFeita = CATEGORIAS.some(c => cartas[c.id].status === "feita");
   cartas.orquideas.status = "feita";
   salvar(); desenhar();
-  celebrar(jaHaviaFeita ? estado.config.frases.observou
-                        : estado.config.frases.primeira);
+  const todasFeitas = CATEGORIAS.every(c => cartas[c.id].status === "feita");
+  if (todasFeitas) celebrar(estado.config.frases.tres, { chuva: true });
+  else celebrar(jaHaviaFeita ? estado.config.frases.observou
+                             : estado.config.frases.primeira);
 }
 
 /* "Fiz, só esqueci de marcar" — caminho discreto no histórico,
@@ -202,6 +324,100 @@ function remover(catId, indice) {
   salvar(); desenhar();
 }
 
+/* Fechar o dia com flores — a qualquer hora, com qualquer quantidade. */
+function fecharODia() {
+  estado.diaFechadoEm = hojeStr();
+  salvar(); desenhar();
+  celebrar(estado.config.frases.fechar, { chuva: true });
+}
+
+/* Modo "hoje tá pesado" — sem vergonha e sem dívida. */
+function alternarPesado() {
+  const hoje = hojeStr();
+  estado.pesadoEm = estado.pesadoEm === hoje ? null : hoje;
+  salvar(); desenhar();
+  if (estado.pesadoEm === hoje) celebrar(estado.config.frases.pesado);
+}
+
+/* "Fiz outra coisa" — mesma celebração, sem registro detalhado. */
+function fizOutraCoisa() {
+  estado.outraCoisaEm = hojeStr();
+  salvar(); desenhar();
+  celebrar(estado.config.frases.outraCoisa);
+}
+
+/* Caixinha de memórias — só o que ela escolher guardar. */
+function guardarNaCaixinha(texto) {
+  texto = (texto || "").trim();
+  if (!texto) return;
+  const hoje = hojeStr();
+  if (estado.caixinha.some(m => m.texto === texto && m.data === hoje)) return;
+  estado.caixinha.unshift({ texto, data: hoje });
+  salvar(); desenhar();
+  celebrar("Guardado na caixinha, para reler quando quiser. 🌸");
+}
+function tirarDaCaixinha(indice) {
+  estado.caixinha.splice(indice, 1);
+  salvar(); desenhar();
+}
+
+/* Sete encontros: sete dias diferentes de presença, sem prazo e sem
+   contador visível. Surpresa única, sem escada de marcos depois. */
+function registrarEncontro() {
+  const hoje = hojeStr();
+  if (!estado.encontros.dias.includes(hoje)) {
+    estado.encontros.dias.push(hoje);
+    salvar();
+  }
+  if (!estado.encontros.celebrado && estado.encontros.dias.length >= 7) {
+    estado.encontros.celebrado = true;
+    salvar();
+    return estado.config.frases.encontros;
+  }
+  return "";
+}
+
+/* Aniversário de 1 ano do app — incondicional e discreto. */
+function aniversario() {
+  const inicio = new Date(estado.instaladoEm + "T12:00:00");
+  const anos = Math.floor((Date.now() - inicio.getTime()) / (365.25 * 86400000));
+  if (anos >= 1 && estado.ultimoAniversario !== anos) {
+    estado.ultimoAniversario = anos;
+    salvar();
+    return estado.config.frases.aniversario;
+  }
+  return "";
+}
+
+/* Backup: exportar/importar o estado inteiro, só no aparelho dela. */
+function exportarBackup() {
+  const blob = new Blob([JSON.stringify(estado, null, 2)],
+                        { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "hoje-so-tres-backup.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function importarBackup(arquivo) {
+  const leitor = new FileReader();
+  leitor.onload = () => {
+    try {
+      const e = JSON.parse(leitor.result);
+      if (!e.listas || !e.dias || !e.rodizio) throw new Error("formato");
+      if (!window.confirm("Trocar os dados deste aparelho pelos do backup?"))
+        return;
+      localStorage.setItem(CHAVE, JSON.stringify(e));
+      estado = carregar();
+      salvar(); desenhar();
+      celebrar("Backup restaurado. Bom te ver por aqui. 🌸");
+    } catch {
+      window.alert("Esse arquivo não parece um backup do Hoje Só Três.");
+    }
+  };
+  leitor.readAsText(arquivo);
+}
+
 function esc(s) {
   return String(s).replace(/[&<>"']/g, ch =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -223,17 +439,48 @@ function saudacaoRetorno() {
 
 /* ---------- Desenho ---------- */
 
+const passinhosAbertos = new Set();
+let cantinhoIndice = -1;
+
 function desenhar() {
   const cartas = cartasDeHoje();
-  const algumaFeita = CATEGORIAS.some(c => cartas[c.id].status === "feita");
+  const hoje = hojeStr();
+  const algumaFeita = CATEGORIAS.some(c => cartas[c.id].status === "feita") ||
+                      estado.outraCoisaEm === hoje;
+  const pesado = estado.pesadoEm === hoje;
 
   document.getElementById("data-hoje").textContent =
     new Date().toLocaleDateString("pt-BR",
       { weekday: "long", day: "numeric", month: "long" });
   /* Sem hierarquia entre 1, 2 ou 3 feitas: uma já é o dia funcionando. */
-  document.getElementById("resumo").textContent = algumaFeita
-    ? "Uma feita — o dia já está funcionando. 💚"
-    : "Três cartinhas, sem pressa. Uma já faz o dia funcionar. 🌿";
+  document.getElementById("resumo").textContent = pesado
+    ? "Hoje tá pesado, e tudo bem. Só respirar já conta. 🌿"
+    : algumaFeita
+      ? "Uma feita — o dia já está funcionando. 💚"
+      : "Três cartinhas, sem pressa. Uma já faz o dia funcionar. 🌿";
+
+  /* Tela inicial acolhedora sempre: flor e frase do dia, sem acumulado.
+     O detalhe efêmero some amanhã sem deixar vazio. */
+  const indiceDia = Math.floor(Date.now() / 86400000);
+  const detalhe = document.getElementById("detalhe-dia");
+  if (detalhe) {
+    const flor = FLORES_DO_DIA[indiceDia % FLORES_DO_DIA.length];
+    const frase = FRASES_DO_DIA[indiceDia % FRASES_DO_DIA.length];
+    const ancora = estado.config.ancora
+      ? `<span class="ancora">Seu momento costuma ser ${esc(estado.config.ancora)} — quando der. 🌿</span>`
+      : "";
+    detalhe.innerHTML =
+      `<span class="flor-do-dia" aria-hidden="true">${flor}${algumaFeita ? "💚" : ""}</span>` +
+      `<span>${esc(frase)}</span>` + ancora;
+  }
+
+  const btnPesado = document.getElementById("btn-pesado");
+  if (btnPesado) btnPesado.textContent = pesado
+    ? "Hoje tá mais leve 🌿" : "Hoje tá pesado";
+  const btnFechar = document.getElementById("btn-fechar");
+  if (btnFechar) btnFechar.textContent = estado.diaFechadoEm === hoje
+    ? "Dia fechado com flores 🌸" : "Fechar o dia com flores 🌸";
+  document.body.classList.toggle("pesado", pesado);
 
   document.getElementById("cartas").innerHTML = CATEGORIAS.map(c => {
     const carta = cartas[c.id];
@@ -242,15 +489,22 @@ function desenhar() {
     const botaoObservou = c.id === "orquideas" && carta.status !== "feita"
       ? `<button data-acao="observou" data-cat="orquideas">Olhei, não precisava ✓</button>`
       : "";
+    const passinho = passinhosAbertos.has(c.id)
+      ? `<p class="passinho">${esc(PASSINHOS[c.id])}</p>` : "";
+    const botaoCaixinha = carta.status === "feita"
+      ? `<button data-caixinha="${c.id}">Guardar na caixinha 🌸</button>` : "";
     return `<article class="carta ${carta.status}">
       <h3>${c.emoji} ${c.titulo}</h3>
       <p class="texto">${esc(carta.texto)}</p>
       ${rotulo ? `<p class="rotulo">${rotulo}</p>` : ""}
+      ${passinho}
       <div class="acoes">
         <button data-acao="feita" data-cat="${c.id}">Fiz ✓</button>
         ${botaoObservou}
         <button data-acao="trocar" data-cat="${c.id}">Trocar</button>
         <button data-acao="pulada" data-cat="${c.id}">Hoje não</button>
+        <button data-passinho="${c.id}">Me ajuda a começar</button>
+        ${botaoCaixinha}
       </div>
     </article>`;
   }).join("");
@@ -270,7 +524,24 @@ function desenhar() {
     </div>`).join("");
 
   desenharHistorico();
+  desenharCaixinha();
   desenharConfig();
+}
+
+function desenharCaixinha() {
+  const el = document.getElementById("caixinha");
+  if (!el) return;
+  el.innerHTML = estado.caixinha.length === 0
+    ? `<p class="ajuda">Nada guardado ainda — e tudo bem. Quando algo merecer
+       ficar, você guarda aqui. Sem calendário, sem total. 🌸</p>`
+    : estado.caixinha.map((m, i) => {
+        const data = new Date(m.data + "T12:00:00").toLocaleDateString("pt-BR",
+          { day: "numeric", month: "long" });
+        return `<div class="memoria"><p>${esc(m.texto)}</p>
+          <span class="quando">${data}</span>
+          <button class="remover" data-tirar-memoria="${i}"
+            aria-label="Tirar da caixinha">×</button></div>`;
+      }).join("");
 }
 
 function desenharHistorico() {
@@ -286,6 +557,7 @@ function desenharHistorico() {
         /* Done list qualitativa: só o que floresceu, sem "n de 3". */
         const feitos = CATEGORIAS.filter(c => cs[c.id] && cs[c.id].status === "feita")
                                  .map(c => esc(cs[c.id].texto));
+        if (estado.outraCoisaEm === d) feitos.push("Fez outra coisa, do jeito dela 💚");
         const naoMarcadas = CATEGORIAS.filter(c => cs[c.id] && cs[c.id].status !== "feita");
         const data = new Date(d + "T12:00:00").toLocaleDateString("pt-BR",
           { weekday: "short", day: "numeric", month: "short" });
@@ -321,6 +593,22 @@ function desenharConfig() {
       ${cfg.movimento ? "checked" : ""}> Movimento na celebração</label>
     <label class="opcao"><input type="checkbox" data-config="mostrarHistorico"
       ${cfg.mostrarHistorico ? "checked" : ""}> Mostrar os dias que já passaram</label>
+    <label class="opcao">Meu momento costuma ser
+      <select data-config="ancora">
+        <option value="" ${cfg.ancora === "" ? "selected" : ""}>Sem âncora</option>
+        ${["depois do café", "depois do banho", "depois do almoço",
+           "no fim da tarde", "à noite"].map(a =>
+          `<option value="${a}" ${cfg.ancora === a ? "selected" : ""}>${a}</option>`).join("")}
+      </select></label>
+    <p class="ajuda">A âncora é só um convite gentil na tela inicial.
+      Sem lembrete cobrando, sem horário que fecha.</p>
+    <div class="backup">
+      <button type="button" data-exportar>Exportar cópia de segurança</button>
+      <label class="importar">Importar cópia
+        <input type="file" accept="application/json" data-importar hidden></label>
+      <p class="ajuda">A cópia guarda cartas, listas e caixinha num arquivo
+        seu, para trocar de celular sem perder nada.</p>
+    </div>
     <details class="frases">
       <summary>Frases da celebração (do seu jeito)</summary>
       <p class="ajuda">Uma frase por linha nas listas. Pode mudar quando quiser.</p>
@@ -352,6 +640,25 @@ document.addEventListener("click", ev => {
   else if (b.dataset.remover) remover(b.dataset.remover, Number(b.dataset.i));
   else if (b.dataset.passado) marcarPassado(b.dataset.passado, b.dataset.cat);
   else if (b.hasAttribute("data-salvar-frases")) salvarFrases();
+  else if (b.id === "btn-fechar") fecharODia();
+  else if (b.id === "btn-pesado") alternarPesado();
+  else if (b.id === "btn-outra") fizOutraCoisa();
+  else if (b.id === "btn-cantinho") {
+    cantinhoIndice = (cantinhoIndice + 1) % CANTINHO.length;
+    const el = document.getElementById("cantinho-texto");
+    if (el) el.textContent = CANTINHO[cantinhoIndice];
+  }
+  else if (b.dataset.passinho) {
+    const id = b.dataset.passinho;
+    passinhosAbertos.has(id) ? passinhosAbertos.delete(id)
+                             : passinhosAbertos.add(id);
+    desenhar();
+  }
+  else if (b.dataset.caixinha)
+    guardarNaCaixinha(cartasDeHoje()[b.dataset.caixinha].texto);
+  else if (b.dataset.tirarMemoria !== undefined && b.dataset.tirarMemoria !== "")
+    tirarDaCaixinha(Number(b.dataset.tirarMemoria));
+  else if (b.hasAttribute("data-exportar")) exportarBackup();
 });
 
 document.addEventListener("change", ev => {
@@ -380,11 +687,30 @@ document.addEventListener("submit", ev => {
   ev.preventDefault();
   const form = ev.target.closest("form[data-adicionar]");
   if (form) adicionar(form.dataset.adicionar, form.querySelector("input").value);
+  const formMemoria = ev.target.closest("form[data-memoria]");
+  if (formMemoria) {
+    guardarNaCaixinha(formMemoria.querySelector("input").value);
+    formMemoria.reset();
+  }
+});
+
+document.addEventListener("change", ev => {
+  const campo = ev.target.closest("[data-importar]");
+  if (campo && campo.files && campo.files[0]) importarBackup(campo.files[0]);
+});
+
+const palcoChuva = document.getElementById("chuva");
+if (palcoChuva) palcoChuva.addEventListener("click", () => {
+  palcoChuva.className = "chuva"; palcoChuva.innerHTML = "";
 });
 
 desenhar();
 const saudacao = saudacaoRetorno();
-if (saudacao) celebrar(saudacao);
+const surpresaEncontros = registrarEncontro();
+const surpresaAniversario = aniversario();
+if (surpresaAniversario) celebrar(surpresaAniversario, { chuva: true });
+else if (surpresaEncontros) celebrar(surpresaEncontros, { chuva: true });
+else if (saudacao) celebrar(saudacao);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});

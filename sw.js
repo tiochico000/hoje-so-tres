@@ -1,5 +1,5 @@
 /* Cache só dos arquivos do próprio app — funciona offline, sem rede externa. */
-const CACHE = "hoje-so-tres-v2";
+const CACHE = "hoje-so-tres-v3";
 const ARQUIVOS = ["./", "index.html", "style.css", "app.js",
                   "manifest.webmanifest", "icone-180.png",
                   "icone-192.png", "icone-512.png"];

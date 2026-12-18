@@ -17,12 +17,41 @@
   <h1>Hoje Só Três 🌸</h1>
   <p id="data-hoje" class="data"></p>
   <p id="resumo" class="resumo"></p>
+  <p id="detalhe-dia" class="detalhe-dia"></p>
 </header>
+
+<div id="chuva" class="chuva" aria-hidden="true"></div>
 
 <div id="celebracao" class="celebracao" role="status" aria-live="polite" aria-hidden="true"></div>
 
 <main>
   <section id="cartas" aria-label="Cartas de hoje"></section>
+
+  <section class="acoes-dia" aria-label="Jeitos de fechar o dia">
+    <button id="btn-outra" type="button">Fiz outra coisa ✓</button>
+    <button id="btn-pesado" type="button">Hoje tá pesado</button>
+    <button id="btn-fechar" type="button">Fechar o dia com flores 🌸</button>
+  </section>
+
+  <section class="bloco">
+    <h2>Cantinho bom 🌿</h2>
+    <p class="ajuda">Sempre aberto, sem precisar merecer. Prazer não é prêmio.</p>
+    <div class="lista">
+      <p id="cantinho-texto" class="cantinho-texto">Um chá ou café gostoso, sem olhar o relógio.</p>
+      <button id="btn-cantinho" type="button">Outra ideia gostosa</button>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <h2>Caixinha de memórias 🌸</h2>
+    <p class="ajuda">Só o que você escolher guardar, para reler quando quiser.
+      Sem calendário, sem total, sem dias vazios.</p>
+    <div id="caixinha"></div>
+    <form data-memoria>
+      <input type="text" placeholder="Guardar uma memória boa…" maxlength="160">
+      <button type="submit">Guardar</button>
+    </form>
+  </section>
 
   <section class="bloco">
     <h2>Minha lista de ideias</h2>
