@@ -570,6 +570,39 @@ function remover(catId, indice) {
   salvar(); desenhar();
 }
 
+/* Restaurar cartas padrão (2026-12-18): readiciona só as cartas
+   padrão que estiverem faltando em cada categoria — por exemplo,
+   eliminadas sem querer na lista. Não duplica as existentes, não
+   apaga cartas criadas por ela e não mexe em histórico nem em
+   configurações. Fechar e abrir o app NÃO traz carta eliminada de
+   volta; é este botão que traz, quando ela quiser. */
+function cartasPadraoFaltando() {
+  const faltando = {};
+  for (const c of CATEGORIAS) {
+    const existentes = new Set(estado.listas[c.id]);
+    faltando[c.id] = c.padrao.filter(item => !existentes.has(item));
+  }
+  return faltando;
+}
+function restaurarCartasPadrao() {
+  const faltando = cartasPadraoFaltando();
+  const total = CATEGORIAS.reduce((s, c) => s + faltando[c.id].length, 0);
+  if (total === 0) {
+    celebrar("As cartas padrão já estão todas aqui. 🌸");
+    return 0;
+  }
+  const rotulo = total === 1 ? "1 carta padrão que está faltando"
+                             : total + " cartas padrão que estão faltando";
+  if (!window.confirm("Trazer de volta " + rotulo + "? " +
+      "Suas cartas próprias, o histórico e as configurações ficam como estão."))
+    return 0;
+  for (const c of CATEGORIAS) estado.listas[c.id].push(...faltando[c.id]);
+  salvar(); desenhar();
+  celebrar(total === 1 ? "Carta restaurada. 🌸"
+                       : total + " cartas restauradas. 🌸");
+  return total;
+}
+
 /* Fechar o dia com flores — a qualquer hora, com qualquer quantidade. */
 function fecharODia() {
   estado.diaFechadoEm = hojeStr();
@@ -874,6 +907,9 @@ function desenharConfig() {
     <p class="ajuda">A âncora é só um convite gentil na tela inicial.
       Sem lembrete cobrando, sem horário que fecha.</p>
     <div class="backup">
+      <button type="button" data-restaurar-padrao>Restaurar cartas padrão</button>
+      <p class="ajuda">Traz de volta cartas padrão eliminadas da lista,
+        sem apagar as suas nem mexer no histórico.</p>
       <button type="button" data-exportar>Exportar cópia de segurança</button>
       <label class="importar">Importar cópia
         <input type="file" accept="application/json" data-importar hidden></label>
@@ -931,6 +967,7 @@ document.addEventListener("click", ev => {
     guardarNaCaixinha(cartasDeHoje()[b.dataset.caixinha].texto);
   else if (b.dataset.tirarMemoria !== undefined && b.dataset.tirarMemoria !== "")
     tirarDaCaixinha(Number(b.dataset.tirarMemoria));
+  else if (b.hasAttribute("data-restaurar-padrao")) restaurarCartasPadrao();
   else if (b.hasAttribute("data-exportar")) exportarBackup();
 });
 
