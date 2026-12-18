@@ -105,6 +105,26 @@ const CANTINHO = [
   "Um docinho ou lanche que você adora, sem justificativa.",
   "Deitar um pouquinho e fechar os olhos, sem culpa.",
   "Mandar uma mensagem carinhosa para alguém querido.",
+  "Passar um creme cheiroso nas mãos, devagar.",
+  "Ouvir o barulho da casa por um minuto, sem fazer nada.",
+  "Um copo de água gelada, bebido com calma.",
+  "Folhear fotos antigas que trazem lembrança boa.",
+  "Sentar no lugar mais gostoso da casa por cinco minutos.",
+  "Um episódio ou pedacinho de uma série que você adora.",
+  "Respirar fundo três vezes, soltando o ar bem devagar.",
+  "Um abraço demorado em quem estiver por perto — ou nos bichos.",
+  "Escrever uma coisinha boa do dia, só para você.",
+  "Olhar o céu por um minuto, reparando nas nuvens.",
+  "Um lanche montado com capricho, só porque sim.",
+  "Alongar pescoço e ombros, soltando a tensão.",
+  "Cantar junto uma música que você sabe de cor.",
+  "Um banho de pés ou só molhar o rosto com água fresca.",
+  "Rever uma flor bonita de perto, sem pressa nenhuma.",
+  "Um tempo de rede, sofá ou cama, sem tela e sem culpa.",
+  "Preparar uma bebida gostosa e beber sentada, sem fazer outra coisa.",
+  "Lembrar de uma viagem ou momento bom e ficar nele um pouquinho.",
+  "Um cheirinho bom: perfume, vela ou a roupa limpa.",
+  "Dizer em voz alta uma coisa que você fez bem hoje.",
 ];
 
 /* Flor do dia da tela inicial — presença acolhedora, sem acumulado. */
@@ -126,6 +146,7 @@ function configPadrao() {
     movimento: true,
     mostrarHistorico: true,
     ancora: "",              // âncora de rotina opcional, sem lembrete
+    guardarParaAmanha: true, // guardar uma carta para reencontrar amanhã
     frases: JSON.parse(JSON.stringify(FRASES_PADRAO)),
   };
 }
@@ -143,7 +164,8 @@ function estadoPadrao() {
            seedVersao: 2, caixinha: [],
            encontros: { dias: [], celebrado: false },
            instaladoEm: hojeStr(), ultimoAniversario: null,
-           pesadoEm: null, outraCoisaEm: null, diaFechadoEm: null };
+           pesadoEm: null, outraCoisaEm: null, diaFechadoEm: null,
+           guardada: null, guardouEm: null };
 }
 
 function carregar() {
@@ -179,6 +201,8 @@ function carregar() {
     if (!("pesadoEm" in e)) e.pesadoEm = null;
     if (!("outraCoisaEm" in e)) e.outraCoisaEm = null;
     if (!("diaFechadoEm" in e)) e.diaFechadoEm = null;
+    if (!("guardada" in e)) e.guardada = null;
+    if (!("guardouEm" in e)) e.guardouEm = null;
     return e;
   } catch { return estadoPadrao(); }
 }
@@ -186,9 +210,16 @@ function carregar() {
 let estado = carregar();
 function salvar() { localStorage.setItem(CHAVE, JSON.stringify(estado)); }
 
-/* Garante as 3 cartas do dia, em rodízio pelas listas. */
+/* Garante as 3 cartas do dia, em rodízio pelas listas.
+   Carta guardada ontem volta hoje ocupando a vaga da categoria
+   (nunca quarta carta); se o dia de retorno já passou, expira em
+   silêncio — ausência apaga o rastro. */
 function cartasDeHoje() {
   const hoje = hojeStr();
+  if (estado.guardada && estado.guardada.retornaEm < hoje) {
+    estado.guardada = null;
+    salvar();
+  }
   if (!estado.dias[hoje]) {
     const cartas = {};
     for (const c of CATEGORIAS) {
@@ -200,7 +231,16 @@ function cartasDeHoje() {
     estado.dias[hoje] = cartas;
     salvar();
   }
-  return estado.dias[hoje];
+  const cartas = estado.dias[hoje];
+  if (estado.guardada && estado.guardada.retornaEm === hoje) {
+    const g = estado.guardada;
+    const atual = cartas[g.catId];
+    if (atual && atual.status === "aberta" && !atual.guardadaOntem)
+      cartas[g.catId] = { texto: g.texto, status: "aberta", guardadaOntem: true };
+    estado.guardada = null;
+    salvar();
+  }
+  return cartas;
 }
 
 /* ---------- Celebração efêmera, sem contabilidade ---------- */
@@ -270,6 +310,67 @@ function trocar(catId) {
   estado.rodizio[catId] = i + 1;
   salvar(); desenhar();
   celebrar(estado.config.frases.trocar);
+}
+
+/* Guardar para amanhã — guardar para reencontrar, não fixar para
+   executar (FIXAR-ATIVIDADE-CRIVO.md). Uma só guardada e um guardar
+   por dia; substituta entra hoje e não pode ser guardada no mesmo
+   dia; sem histórico, sem notificação, sem cobrança. */
+let desfazerGuardada = null;
+
+function podeGuardar(catId) {
+  const hoje = hojeStr();
+  return estado.config.guardarParaAmanha && !estado.guardada &&
+         estado.guardouEm !== hoje && estado.listas[catId].length >= 2 &&
+         cartasDeHoje()[catId].status === "aberta";
+}
+
+function guardarParaAmanha(catId) {
+  if (!podeGuardar(catId)) return;
+  const hoje = hojeStr();
+  const amanha = hojeStr(new Date(Date.now() + 86400000));
+  const cartas = cartasDeHoje();
+  const texto = cartas[catId].texto;
+  estado.guardada = { catId, texto, retornaEm: amanha };
+  estado.guardouEm = hoje;
+  /* Substituta da mesma categoria entra hoje. */
+  const lista = estado.listas[catId];
+  let i = estado.rodizio[catId] % lista.length;
+  if (lista[i] === texto) i = (i + 1) % lista.length;
+  cartas[catId] = { texto: lista[i], status: "aberta" };
+  estado.rodizio[catId] = i + 1;
+  desfazerGuardada = { catId, texto };
+  salvar(); desenhar();
+  celebrarComDesfazer(
+    "Guardada. Amanhã ela volta como uma das três. " +
+    "Se não couber, você troca ou pula — sem problema.");
+}
+
+function desfazerGuardar() {
+  if (!desfazerGuardada) return;
+  const { catId, texto } = desfazerGuardada;
+  desfazerGuardada = null;
+  estado.guardada = null;
+  estado.guardouEm = null;
+  cartasDeHoje()[catId] = { texto, status: "aberta" };
+  salvar(); desenhar();
+}
+
+/* Celebração com botão Desfazer por alguns segundos. */
+function celebrarComDesfazer(frase) {
+  const cfg = estado.config;
+  const caixa = document.getElementById("celebracao");
+  if (!caixa) return;
+  caixa.innerHTML = `<p>${esc(frase)}</p>` +
+    `<button type="button" data-desfazer-guardar>Desfazer</button>`;
+  caixa.className = "celebracao visivel com-acao estilo-" + cfg.estilo;
+  caixa.setAttribute("aria-hidden", "false");
+  clearTimeout(timerCelebracao);
+  timerCelebracao = setTimeout(() => {
+    caixa.className = "celebracao";
+    caixa.setAttribute("aria-hidden", "true");
+    desfazerGuardada = null;
+  }, 6000);
 }
 
 function marcar(catId, status) {
@@ -440,6 +541,7 @@ function saudacaoRetorno() {
 /* ---------- Desenho ---------- */
 
 const passinhosAbertos = new Set();
+const listasAbertas = new Set();
 let cantinhoIndice = -1;
 
 function desenhar() {
@@ -491,11 +593,16 @@ function desenhar() {
       : "";
     const passinho = passinhosAbertos.has(c.id)
       ? `<p class="passinho">${esc(PASSINHOS[c.id])}</p>` : "";
+    const linhaGuardada = carta.guardadaOntem
+      ? `<p class="guardada-ontem">Você guardou esta ontem.</p>` : "";
+    const botaoGuardar = podeGuardar(c.id)
+      ? `<button data-guardar="${c.id}">Guardar para amanhã</button>` : "";
     const botaoCaixinha = carta.status === "feita"
       ? `<button data-caixinha="${c.id}">Guardar na caixinha 🌸</button>` : "";
     return `<article class="carta ${carta.status}">
       <h3>${c.emoji} ${c.titulo}</h3>
       <p class="texto">${esc(carta.texto)}</p>
+      ${linhaGuardada}
       ${rotulo ? `<p class="rotulo">${rotulo}</p>` : ""}
       ${passinho}
       <div class="acoes">
@@ -504,14 +611,15 @@ function desenhar() {
         <button data-acao="trocar" data-cat="${c.id}">Trocar</button>
         <button data-acao="pulada" data-cat="${c.id}">Hoje não</button>
         <button data-passinho="${c.id}">Me ajuda a começar</button>
+        ${botaoGuardar}
         ${botaoCaixinha}
       </div>
     </article>`;
   }).join("");
 
   document.getElementById("listas").innerHTML = CATEGORIAS.map(c => `
-    <div class="lista">
-      <h3>${c.emoji} ${c.titulo}</h3>
+    <details class="lista" data-lista="${c.id}"${listasAbertas.has(c.id) ? " open" : ""}>
+      <summary>${c.emoji} ${c.titulo} <span class="contagem">(${estado.listas[c.id].length})</span></summary>
       <ul>${estado.listas[c.id].map((item, i) =>
         `<li><span>${esc(item)}</span>
            <button class="remover" data-remover="${c.id}" data-i="${i}"
@@ -521,7 +629,7 @@ function desenhar() {
         <input type="text" placeholder="Nova ideia ou bancada…" maxlength="120">
         <button type="submit">Adicionar</button>
       </form>
-    </div>`).join("");
+    </details>`).join("");
 
   desenharHistorico();
   desenharCaixinha();
@@ -593,6 +701,10 @@ function desenharConfig() {
       ${cfg.movimento ? "checked" : ""}> Movimento na celebração</label>
     <label class="opcao"><input type="checkbox" data-config="mostrarHistorico"
       ${cfg.mostrarHistorico ? "checked" : ""}> Mostrar os dias que já passaram</label>
+    <label class="opcao"><input type="checkbox" data-config="guardarParaAmanha"
+      ${cfg.guardarParaAmanha ? "checked" : ""}> Guardar uma carta para amanhã</label>
+    <p class="ajuda">Guardar é só reencontrar a carta amanhã, sem obrigação
+      de fazer. Desligar apaga a guardada em silêncio.</p>
     <label class="opcao">Meu momento costuma ser
       <select data-config="ancora">
         <option value="" ${cfg.ancora === "" ? "selected" : ""}>Sem âncora</option>
@@ -634,7 +746,9 @@ function desenharConfig() {
 document.addEventListener("click", ev => {
   const b = ev.target.closest("button");
   if (!b) return;
-  if (b.dataset.acao === "trocar") trocar(b.dataset.cat);
+  if (b.hasAttribute("data-desfazer-guardar")) desfazerGuardar();
+  else if (b.dataset.guardar) guardarParaAmanha(b.dataset.guardar);
+  else if (b.dataset.acao === "trocar") trocar(b.dataset.cat);
   else if (b.dataset.acao === "observou") observou();
   else if (b.dataset.acao) marcar(b.dataset.cat, b.dataset.acao);
   else if (b.dataset.remover) remover(b.dataset.remover, Number(b.dataset.i));
@@ -666,6 +780,7 @@ document.addEventListener("change", ev => {
   if (!campo) return;
   const chave = campo.dataset.config;
   estado.config[chave] = campo.type === "checkbox" ? campo.checked : campo.value;
+  if (chave === "guardarParaAmanha" && !campo.checked) estado.guardada = null;
   salvar(); desenhar();
 });
 
@@ -693,6 +808,14 @@ document.addEventListener("submit", ev => {
     formMemoria.reset();
   }
 });
+
+/* Listas colapsáveis: lembrar o que está aberto entre redesenhos. */
+document.addEventListener("toggle", ev => {
+  const d = ev.target.closest && ev.target.closest("details[data-lista]");
+  if (!d) return;
+  d.open ? listasAbertas.add(d.dataset.lista)
+         : listasAbertas.delete(d.dataset.lista);
+}, true);
 
 document.addEventListener("change", ev => {
   const campo = ev.target.closest("[data-importar]");

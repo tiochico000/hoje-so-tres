@@ -134,3 +134,20 @@ body.pesado .carta { opacity: .72; }
 @media (prefers-reduced-motion: reduce) {
   .chuva span { animation: none; }
 }
+
+/* Guardar para amanhã e listas colapsáveis. */
+.guardada-ontem { margin: 8px 0 0; color: var(--suave); font-size: .92rem; }
+.celebracao.com-acao { pointer-events: auto; }
+.celebracao.com-acao button { margin-top: 10px; }
+details.lista summary { cursor: pointer; font-weight: 600; font-size: 1rem;
+  list-style: none; display: flex; align-items: center; gap: 6px;
+  min-height: 44px; }
+details.lista summary::-webkit-details-marker { display: none; }
+details.lista summary::after { content: "▸"; margin-left: auto;
+  color: var(--suave); transition: transform .2s ease; }
+details.lista[open] summary::after { transform: rotate(90deg); }
+details.lista .contagem { color: var(--suave); font-weight: 400; }
+details.lista ul { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  details.lista summary::after { transition: none; }
+}
